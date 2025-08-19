@@ -1,4 +1,41 @@
 # frp
+This project includes automated CI/CD pipeline with GitHub Actions for seamless deployment.
+
+### Environments
+- **Development**: Auto-deploy on push to `dev` branch
+- **Staging**: Auto-deploy on push to `staging` branch  
+- **Production**: Auto-deploy on version tags (v1.0.0, etc.)
+
+### Quick Deploy
+```bash
+# Deploy to dev
+git push origin dev
+
+# Deploy to staging
+git checkout staging && git merge dev && git push origin staging
+
+# Deploy to production  
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+### Pipeline Features
+- ✅ Multi-stage Docker builds
+- ✅ Security scanning (Gosec)
+- ✅ Kubernetes deployment
+- ✅ Health checks & smoke tests
+- ✅ Slack notifications
+- ✅ Multi-environment support
+
+### Documentation
+- [Complete Deployment Guide](docs/DEPLOYMENT.md)
+- [Pipeline Configuration](.github/workflows/cd-pipeline.yml)
+
+### Status
+| Environment | Status |
+|-------------|---------|
+| Dev | ![Dev](https://github.com/gahana-r/frp/actions/workflows/cd-pipeline.yml/badge.svg?branch=dev) |
+| Staging | ![Staging](https://github.com/gahana-r/frp/actions/workflows/cd-pipeline.yml/badge.svg?branch=staging) |
+| Production | ![Prod](https://github.com/gahana-r/frp/actions/workflows/cd-pipeline.yml/badge.svg) |
 
 [![Build Status](https://circleci.com/gh/fatedier/frp.svg?style=shield)](https://circleci.com/gh/fatedier/frp)
 [![GitHub release](https://img.shields.io/github/tag/fatedier/frp.svg?label=release)](https://github.com/fatedier/frp/releases)

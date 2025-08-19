@@ -1,0 +1,120 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: frps-dev
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frps-dev
+  namespace: frps-dev
+  labels:
+    app: frps
+    environment: dev
+    version: latest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frps
+      environment: dev
+  template:
+    metadata:
+      labels:
+        app: frps
+        environment: dev
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+      containers:
+      - name: frps
+        image: ghcr.io/gahana-r/frp:${IMAGE_TAG}
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 7000
+          name: frp
+          protocol: TCP
+        - containerPort: 7500
+          name: dashboard
+          protocol: TCP
+        env:
+        - name: ENVIRONMENT
+          value: "dev"
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          tcpSocket:
+            port: 7000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          tcpSocket:
+            port: 7000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        volumeMounts:
+        - name: config
+          mountPath: /app/conf
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: config
+        configMap:
+          name: frps-config-dev
+      - name: tmp
+        emptyDir: {}
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frps-service-dev
+  namespace: frps-dev
+  labels:
+    app: frps
+    environment: dev
+spec:
+  selector:
+    app: frps
+    environment: dev
+  ports:
+  - name: frp
+    port: 7000
+    targetPort: 7000
+    protocol: TCP
+  - name: dashboard
+    port: 7500
+    targetPort: 7500
+    protocol: TCP
+  type: ClusterIP
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frps-config-dev
+  namespace: frps-dev
+data:
+  frps.ini: |
+    [common]
+    bind_port = 7000
+    vhost_http_port = 8080
+    vhost_https_port = 8443
+    dashboard_port = 7500
+    dashboard_user = admin
+    dashboard_pwd = dev-password-change-me
+    log_level = info
+    log_max_days = 3
+    token = dev-token-change-me
+    max_clients = 10
